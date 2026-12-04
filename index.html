@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Account Signup Study</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="card">
+    <h1>Account Signup Study</h1>
+    <p>Thanks for helping out! This is a class project for HCI 491 at UNM.</p>
+    <p>You'll create an account on a test signup page, answer a few quick questions, and then chat with me for a few minutes. The whole thing takes about 10 minutes.</p>
+
+    <h2>Before you start</h2>
+    <ul>
+      <li><strong>Make up a brand new password.</strong> Please don't use a password you use anywhere else.</li>
+      <li>Your password is never saved or sent anywhere. The site only records things like how strong it was and how long it took.</li>
+      <li>You can stop at any time.</li>
+    </ul>
+
+    <label><input type="checkbox" id="agree" /> I understand and agree to take part</label>
+    <button id="startBtn" disabled>Start</button>
+    <div class="error" id="err"></div>
+  </div>
+
+  <script src="js/common.js"></script>
+  <script>
+    const agree = document.getElementById("agree");
+    const startBtn = document.getElementById("startBtn");
+
+    agree.addEventListener("change", () => (startBtn.disabled = !agree.checked));
+
+    startBtn.addEventListener("click", () => {
+      // ?v=A or ?v=B forces a version (useful for testing)
+      const forced = new URLSearchParams(location.search).get("v");
+      assignParticipant(forced ? forced.toUpperCase() : null);
+      location.href = "signup.html";
+    });
+  </script>
+</body>
+</html>

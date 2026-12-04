@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Study results</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="card wide">
+    <h1>Study results</h1>
+    <p class="muted">Researcher only. A = standard strength bar, B = attacker view.</p>
+
+    <h2>Summary by version</h2>
+    <table id="summary"></table>
+
+    <h2>All participants</h2>
+    <table id="all"></table>
+
+    <a class="download" href="#" id="csvBtn">Download CSV</a>
+    &nbsp;&middot;&nbsp;
+    <a class="download" href="demo.html">Side-by-side demo</a>
+    &nbsp;&middot;&nbsp;
+    <a class="download" href="#" id="clearBtn" style="color:#b91c1c">Clear all data</a>
+  </div>
+
+  <script src="js/common.js"></script>
+  <script>
+    const avg = (arr) => (arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : null);
+    const median = (arr) => {
+      if (!arr.length) return null;
+      const s = [...arr].sort((a, b) => a - b);
+      const mid = Math.floor(s.length / 2);
+      return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
+    };
+    const fmt = (n, d = 1) => (n === null || n === undefined ? "-" : Number(n).toFixed(d));
+
+    function load() {
+      const { participants } = loadData();
+      const done = participants.filter((p) => p.signup);
+
+      // summary table
+      let html = `<tr><th>Version</th><th class="num">n</th><th class="num">Avg score (0-4)</th>
+        <th class="num">Avg log10 guesses</th><th class="num">Median seconds</th>
+        <th class="num">% in breaches</th><th class="num">Helpful</th><th class="num">Annoying</th>
+        <th class="num">Understood</th><th class="num">Change real</th></tr>`;
+
+      for (const v of ["A", "B"]) {
+        const g = done.filter((p) => p.condition === v);
+        const s = g.map((p) => p.signup);
+        const q = g.map((p) => p.survey).filter(Boolean);
+        const checked = s.filter((x) => x.breachCount !== null);
+        const breached = checked.length ? (checked.filter((x) => x.breachCount > 0).length / checked.length) * 100 : null;
+
+        html += `<tr><td>${v}</td><td class="num">${g.length}</td>
+          <td class="num">${fmt(avg(s.map((x) => x.score)), 2)}</td>
+          <td class="num">${fmt(avg(s.map((x) => x.guessesLog10)), 2)}</td>
+          <td class="num">${fmt(median(s.map((x) => x.secondsToCreate)))}</td>
+          <td class="num">${fmt(breached, 0)}${breached === null ? "" : "%"}</td>
+          <td class="num">${fmt(avg(q.map((x) => x.helpful)))}</td>
+          <td class="num">${fmt(avg(q.map((x) => x.annoying)))}</td>
+          <td class="num">${fmt(avg(q.map((x) => x.understood)))}</td>
+          <td class="num">${fmt(avg(q.map((x) => x.changeReal)))}</td></tr>`;
+      }
+      document.getElementById("summary").innerHTML = html;
+
+      // every participant
+      let rows = `<tr><th>ID</th><th>Version</th><th class="num">Score</th><th class="num">log10 guesses</th>
+        <th>Crack time</th><th class="num">Length</th><th class="num">Seconds</th>
+        <th class="num">Deletions</th><th class="num">Breaches</th><th>Survey</th></tr>`;
+      for (const p of done) {
+        const s = p.signup;
+        rows += `<tr><td>${p.id}</td><td>${p.condition}</td><td class="num">${s.score}</td>
+          <td class="num">${fmt(s.guessesLog10, 2)}</td><td>${s.crackTime}</td>
+          <td class="num">${s.length}</td><td class="num">${fmt(s.secondsToCreate)}</td>
+          <td class="num">${s.deletions}</td><td class="num">${s.breachCount ?? "-"}</td>
+          <td>${p.survey ? "yes" : "no"}</td></tr>`;
+      }
+      document.getElementById("all").innerHTML = rows;
+    }
+    load();
+
+    // CSV export for Excel / Google Sheets
+    document.getElementById("csvBtn").addEventListener("click", (e) => {
+      e.preventDefault();
+      const cols = ["id", "condition", "score", "guessesLog10", "crackTime", "length",
+        "secondsToCreate", "keystrokes", "deletions", "breachCount",
+        "helpful", "annoying", "understood", "changeReal", "comments"];
+      const rows = loadData().participants.filter((p) => p.signup).map((p) => {
+        const all = { id: p.id, condition: p.condition, ...p.signup, ...(p.survey || {}) };
+        return cols.map((c) => '"' + String(all[c] ?? "").replace(/"/g, '""') + '"').join(",");
+      });
+      const blob = new Blob([[cols.join(","), ...rows].join("\n")], { type: "text/csv" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "results.csv";
+      a.click();
+    });
+
+    document.getElementById("clearBtn").addEventListener("click", (e) => {
+      e.preventDefault();
+      if (confirm("Delete ALL study data in this browser? Download the CSV first if you need it.")) {
+        localStorage.removeItem(STORE_KEY);
+        load();
+      }
+    });
+  </script>
+</body>
+</html>

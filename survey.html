@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quick questions</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="card">
+    <h1>A few quick questions</h1>
+    <p class="muted">About the password meter you saw on the signup page.</p>
+
+    <form id="surveyForm">
+      <div id="questions"></div>
+
+      <label for="comments">Anything else about it? (optional)</label>
+      <textarea id="comments" rows="3"></textarea>
+
+      <div class="error" id="err"></div>
+      <button type="submit">Submit</button>
+    </form>
+  </div>
+
+  <script src="js/common.js"></script>
+  <script>
+    if (!getSession().id) location.href = "index.html";
+
+    const QUESTIONS = [
+      { key: "helpful", text: "The password meter was helpful." },
+      { key: "annoying", text: "The password meter was annoying." },
+      { key: "understood", text: "I understood why my password was strong or weak." },
+      { key: "changeReal", text: "This would change how I make passwords for my real accounts." },
+    ];
+
+    // build a 1-5 scale for each question
+    const box = document.getElementById("questions");
+    for (const q of QUESTIONS) {
+      let opts = "";
+      for (let i = 1; i <= 5; i++) {
+        opts += `<label><input type="radio" name="${q.key}" value="${i}" />${i}</label>`;
+      }
+      box.innerHTML += `
+        <label>${q.text}</label>
+        <div class="likert">
+          <div class="likert-row">${opts}</div>
+          <div class="likert-ends"><span>Strongly disagree</span><span>Strongly agree</span></div>
+        </div>`;
+    }
+
+    document.getElementById("surveyForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const answers = {};
+      for (const q of QUESTIONS) {
+        const picked = document.querySelector(`input[name="${q.key}"]:checked`);
+        if (!picked) {
+          document.getElementById("err").textContent = "Please answer every question.";
+          return;
+        }
+        answers[q.key] = Number(picked.value);
+      }
+      answers.comments = document.getElementById("comments").value.trim();
+
+      try {
+        logResult("survey", answers);
+        location.href = "done.html";
+      } catch (err) {
+        document.getElementById("err").textContent = "Something went wrong saving. Let the researcher know.";
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Demo: Watch Your Password Get Cracked</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 20px; }
+    .col h2 { margin-top: 0; }
+    .samples { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .samples button {
+      width: auto; margin: 0; padding: 6px 12px; font-size: 14px; font-weight: 500;
+      background: #e5e7eb; color: #1f2937; font-family: monospace;
+    }
+    @media (max-width: 760px) { .cols { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="card wide">
+    <h1>Watch Your Password Get Cracked</h1>
+    <p class="muted">Demo mode: type one password and see what each version shows. Nothing is saved.</p>
+
+    <label for="pw">Try a password</label>
+    <input type="text" id="pw" placeholder="Type a password..." autocomplete="off" />
+    <div class="samples">
+      <span class="muted" style="align-self:center">Try:</span>
+      <button data-pw="password123">password123</button>
+      <button data-pw="Lobos2026!">Lobos2026!</button>
+      <button data-pw="P@ssw0rd2026">P@ssw0rd2026</button>
+      <button data-pw="diego2004">diego2004</button>
+      <button data-pw="purple-taco-glacier-88">purple-taco-glacier-88</button>
+    </div>
+
+    <div class="cols">
+      <div class="col">
+        <h2>Version A: what most sites show</h2>
+        <div id="meterA"></div>
+      </div>
+      <div class="col">
+        <h2>Version B: attacker view</h2>
+        <div id="meterB"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/lib/zxcvbn.js"></script>
+  <script src="js/pwned.js"></script>
+  <script src="js/meters.js"></script>
+  <script>
+    const input = document.getElementById("pw");
+    setupMeterA(document.getElementById("meterA"));
+    setupMeterB(document.getElementById("meterB"));
+
+    let timer = null;
+    function update() {
+      const pw = input.value;
+      const result = pw ? zxcvbn(pw) : null;
+      updateMeterA(result);
+      updateMeterB(result, pw);
+
+      clearTimeout(timer);
+      if (!pw) return showBreach("idle");
+      showBreach("checking");
+      timer = setTimeout(async () => {
+        const count = await breachCount(pw);
+        if (input.value === pw) showBreach(count);
+      }, 500);
+    }
+
+    input.addEventListener("input", update);
+    document.querySelectorAll(".samples button").forEach((b) =>
+      b.addEventListener("click", () => {
+        input.value = b.dataset.pw;
+        update();
+      })
+    );
+  </script>
+</body>
+</html>

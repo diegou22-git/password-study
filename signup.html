@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Create your account</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="card">
+    <h1>Create your account</h1>
+    <p class="muted">Password must be at least 8 characters.</p>
+
+    <form id="signupForm" autocomplete="off">
+      <label for="username">Username</label>
+      <input type="text" id="username" />
+
+      <label for="password">Password</label>
+      <input type="password" id="password" autocomplete="new-password" />
+
+      <!-- the meter for version A or B gets drawn in here -->
+      <div id="meter"></div>
+
+      <label for="confirm">Confirm password</label>
+      <input type="password" id="confirm" autocomplete="new-password" />
+
+      <div class="error" id="err"></div>
+      <button type="submit" id="submitBtn">Create account</button>
+    </form>
+  </div>
+
+  <script src="js/lib/zxcvbn.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/pwned.js"></script>
+  <script src="js/meters.js"></script>
+  <script src="js/signup.js"></script>
+</body>
+</html>

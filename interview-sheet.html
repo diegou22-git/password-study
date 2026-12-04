@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Interview Sheet</title>
+<style>
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: #f3f4f6; color: #1f2937; margin: 0; }
+  main { max-width: 680px; margin: 32px auto; background: #fff; padding: 32px 40px; border-radius: 12px; box-shadow: 0 2px 12px rgba(0,0,0,.08); line-height: 1.5; }
+  h1 { font-size: 22px; margin: 0 0 20px; }
+  h2 { font-size: 15px; text-transform: uppercase; letter-spacing: .5px; color: #2563eb; margin: 28px 0 8px; }
+  .say { background: #eff6ff; border-left: 4px solid #2563eb; padding: 12px 16px; border-radius: 6px; }
+  .say p { margin: 6px 0; }
+  ol { padding-left: 22px; }
+  ol li { margin-bottom: 10px; font-size: 17px; }
+  .tag { font-size: 12px; font-weight: 700; padding: 1px 6px; border-radius: 4px; margin-right: 4px; }
+  .tagA { background: #fef3c7; color: #92400e; }
+  .tagB { background: #dbeafe; color: #1e40af; }
+  button { padding: 10px 16px; font-size: 15px; font-weight: 600; color: #fff; background: #2563eb; border: none; border-radius: 8px; cursor: pointer; }
+  #copied { margin-left: 10px; color: #16a34a; font-weight: 600; }
+  @media print { body { background: #fff; } main { box-shadow: none; margin: 0; } button, #copied { display: none; } }
+</style>
+</head>
+<body><main>
+  <h1>Interview Sheet</h1>
+
+  <h2>1. Say this</h2>
+  <div class="say">
+    <p>This is for my HCI class. I'm testing the signup page, not you, so there are no wrong answers.</p>
+    <p><strong>Make up a brand new password</strong>, not one you really use. The site never saves it.</p>
+    <p>Takes about 10 minutes and you can stop anytime.</p>
+  </div>
+
+  <h2>2. While they type</h2>
+  <p>Don't help. If they ask, say: <em>"Just do what you'd normally do."</em> Note anything they say out loud.</p>
+
+  <h2>3. Ask after the survey</h2>
+  <ol>
+    <li>How did you come up with that password? Is that how you usually do it?</li>
+    <li>What did you notice about the meter while typing?</li>
+    <li>Did the meter make you change your password? Why or why not?</li>
+    <li><span class="tag tagB">B</span> What did you think of the crack time and the reasons?</li>
+    <li><span class="tag tagB">B</span> How did you feel about the breach check?</li>
+    <li><span class="tag tagA">A</span> If it said your password could be cracked in a few days, would that change anything?</li>
+    <li>Anything confusing or annoying?</li>
+    <li>Will this change how you make real passwords?</li>
+  </ol>
+
+  <h2>4. Version A only</h2>
+  <p>After notes are done, show them <code>demo.html</code> with <code>Lobos2026!</code> and get a quick reaction.</p>
+
+  <h2>Notes</h2>
+  <p>Copy this into your notes doc for each person:</p>
+  <button id="copyBtn">Copy notes template</button><span id="copied"></span>
+</main>
+
+<script>
+  const TEMPLATE = `Participant: P__     Version: A / B     Date:
+
+While typing:
+
+1. How they made it:
+2. Noticed about meter:
+3. Changed it? Why:
+4/6. Crack time / would it change anything:
+5. Breach check (B):
+7. Confusing or annoying:
+8. Change real passwords:
+
+Good quotes:
+`;
+
+  document.getElementById("copyBtn").addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(TEMPLATE);
+    } catch (e) {
+      // fallback for browsers that block the clipboard API
+      const t = document.createElement("textarea");
+      t.value = TEMPLATE;
+      document.body.appendChild(t);
+      t.select();
+      document.execCommand("copy");
+      t.remove();
+    }
+    document.getElementById("copied").textContent = "Copied!";
+    setTimeout(() => (document.getElementById("copied").textContent = ""), 2000);
+  });
+</script>
+</body>
+</html>

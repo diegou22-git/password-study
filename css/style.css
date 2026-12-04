@@ -1,0 +1,120 @@
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: #f3f4f6;
+  color: #1f2937;
+}
+
+.card {
+  max-width: 520px;
+  margin: 48px auto;
+  background: #fff;
+  border-radius: 12px;
+  padding: 32px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+}
+
+.card.wide { max-width: 1000px; }
+
+h1 { font-size: 24px; margin: 0 0 8px; }
+h2 { font-size: 18px; margin: 24px 0 8px; }
+p, li { line-height: 1.5; }
+.muted { color: #6b7280; font-size: 14px; }
+
+label { display: block; font-weight: 600; margin: 16px 0 6px; }
+
+input[type="text"], input[type="password"], textarea {
+  width: 100%;
+  padding: 10px 12px;
+  font-size: 16px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+}
+
+input:focus, textarea:focus { outline: 2px solid #2563eb; border-color: transparent; }
+
+button {
+  margin-top: 24px;
+  width: 100%;
+  padding: 12px;
+  font-size: 16px;
+  font-weight: 600;
+  color: #fff;
+  background: #2563eb;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+button:disabled { background: #9ca3af; cursor: not-allowed; }
+
+.error { color: #b91c1c; font-size: 14px; margin-top: 8px; min-height: 18px; }
+
+/* ---------- Version A: standard strength bar ---------- */
+.bar-track { height: 8px; background: #e5e7eb; border-radius: 4px; margin-top: 10px; overflow: hidden; }
+.bar-fill { height: 100%; width: 0; transition: width 0.25s, background 0.25s; }
+.bar-label { font-size: 14px; margin-top: 6px; font-weight: 600; }
+
+/* ---------- Version B: attacker view ---------- */
+.attacker {
+  margin-top: 14px;
+  background: #0f172a;
+  color: #e2e8f0;
+  border-radius: 10px;
+  padding: 16px;
+  font-family: "SFMono-Regular", Consolas, monospace;
+}
+.attacker .small { font-size: 12px; color: #94a3b8; }
+.crack-time { font-size: 28px; font-weight: 700; margin: 6px 0 10px; }
+.crack-track { height: 10px; background: #1e293b; border-radius: 5px; overflow: hidden; }
+.crack-fill { height: 100%; width: 0; background: #ef4444; transition: width 0.6s ease-out, background 0.3s; }
+.cracked-stamp {
+  margin-top: 10px;
+  padding: 2px 8px;
+  border: 2px solid #ef4444;
+  color: #ef4444;
+  font-weight: 700;
+  letter-spacing: 2px;
+  display: none;
+}
+.cracked-stamp.show { display: inline-block; animation: flash 0.8s ease-in-out 2; }
+@keyframes flash { 50% { opacity: 0.2; } }
+
+.reasons { margin: 12px 0 0; padding-left: 18px; font-size: 13px; }
+.reasons li { margin-bottom: 4px; }
+
+.breach {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-family: system-ui, sans-serif;
+}
+.breach.bad { background: #7f1d1d; color: #fecaca; }
+.breach.good { background: #14532d; color: #bbf7d0; }
+.breach.wait { background: #1e293b; color: #94a3b8; }
+
+/* ---------- Survey ---------- */
+.likert { margin-top: 8px; }
+.likert-row { display: flex; justify-content: space-between; gap: 6px; }
+.likert-row label {
+  flex: 1;
+  margin: 0;
+  font-weight: 400;
+  font-size: 13px;
+  text-align: center;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  padding: 8px 2px;
+  cursor: pointer;
+}
+.likert-row input { display: block; margin: 0 auto 4px; }
+.likert-ends { display: flex; justify-content: space-between; font-size: 12px; color: #6b7280; margin-top: 4px; }
+
+/* ---------- Results ---------- */
+table { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 8px; }
+th, td { text-align: left; padding: 8px; border-bottom: 1px solid #e5e7eb; }
+th { background: #f9fafb; }
+td.num, th.num { text-align: right; }
+.download { display: inline-block; margin-top: 16px; color: #2563eb; font-weight: 600; }
